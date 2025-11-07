@@ -26,9 +26,9 @@ app.get("/", (req, res) => {
   res.redirect("/books");
 });
 
-// Routes (will be added later)
-// const bookRoutes = require("./src/routes/bookRoutes");
-// app.use("/books", bookRoutes);
+// Routes
+const bookRoutes = require("./src/routes/bookRoutes");
+app.use("/books", bookRoutes);
 
 const PORT = process.env.PORT || 3000;
 
