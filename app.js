@@ -7,9 +7,11 @@ const session = require("express-session"); // For session management
 const flash = require("connect-flash"); // For flash messages
 const ejsMate = require("ejs-mate");
 const bodyParser = require("body-parser");
+const cookieParser = require('cookie-parser'); // For parsing cookies
 
 const connectDB = require("./src/config/db");
 const Book = require("./src/models/Book"); // Import the Book model
+const { errorHandler } = require('./src/middleware/errorMiddleware'); // Custom error handler
 
 const app = express();
 
@@ -38,25 +40,43 @@ app.use(flash());
 app.use((req, res, next) => {
   res.locals.success_msg = req.flash("success");
   res.locals.error_msg = req.flash("error");
+  // res.locals.user and res.locals.role are no longer used for client-side header rendering
   next();
 });
 
 // Middleware
 app.use(express.json()); // For parsing application/json
 app.use(express.urlencoded({ extended: true })); // For parsing application/x-www-form-urlencoded
+app.use(cookieParser()); // Enable cookie parsing
+
+// Global authentication middleware
+const { authenticateToken } = require('./src/middleware/authMiddleware');
+app.use(authenticateToken); // Apply globally
+
 app.use(express.static(path.join(__dirname, "src", "public"))); // Serve static files
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(methodOverride("_method")); // For PUT and DELETE requests from forms
 
-// Basic Route
+// Basic Route - Redirect to login
 app.get("/", (req, res) => {
-  res.redirect("/books");
+  res.redirect("/login");
 });
 
+// Public routes for login and registration forms
+app.get("/login", (req, res) => res.render("login"));
+app.get("/register", (req, res) => res.render("register")); // Admin-only registration form
 
 // Routes
+const authRoutes = require("./src/routes/authRoutes");
+const studentRoutes = require("./src/routes/studentRoutes");
 const bookRoutes = require("./src/routes/bookRoutes");
+
+app.use("/auth", authRoutes); // Auth routes for POST login/register
+app.use("/students", studentRoutes);
 app.use("/books", bookRoutes);
+
+// Error handling middleware
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 

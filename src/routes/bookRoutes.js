@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { authenticateToken, authorizeRole } = require('../middleware/authMiddleware');
 const {
   createBook,
   getBooks,
@@ -9,28 +10,28 @@ const {
   showEditBookForm,
 } = require("../controllers/bookController");
 
-// @desc    Get all books
+// @desc    Get all books (Accessible by authenticated users - students and admins)
 // @route   GET /books
-router.get("/", getBooks);
+router.get("/", authenticateToken, getBooks);
 
-// @desc    Show add book form
+// @desc    Show add book form (Admin Only)
 // @route   GET /books/add
-router.get("/add", showAddBookForm);
+router.get("/add", authenticateToken, authorizeRole('admin'), showAddBookForm);
 
-// @desc    Create a new book
+// @desc    Create a new book (Admin Only)
 // @route   POST /books/add
-router.post("/add", createBook);
+router.post("/add", authenticateToken, authorizeRole('admin'), createBook);
 
-// @desc    Show edit book form
+// @desc    Show edit book form (Admin Only)
 // @route   GET /books/edit/:id
-router.get("/edit/:id", showEditBookForm);
+router.get("/edit/:id", authenticateToken, authorizeRole('admin'), showEditBookForm);
 
-// @desc    Update a book by ID
+// @desc    Update a book by ID (Admin Only)
 // @route   PUT /books/edit/:id
-router.put("/edit/:id", updateBook);
+router.put("/edit/:id", authenticateToken, authorizeRole('admin'), updateBook);
 
-// @desc    Delete a book by ID
+// @desc    Delete a book by ID (Admin Only)
 // @route   DELETE /books/delete/:id
-router.delete("/delete/:id", deleteBook);
+router.delete("/delete/:id", authenticateToken, authorizeRole('admin'), deleteBook);
 
 module.exports = router;
